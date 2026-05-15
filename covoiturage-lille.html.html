@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RouleTaville — Covoiturage Lille</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --jaune: #FFD400;
+    --rouge: #FF3B30;
+    --bleu: #1B5EFF;
+    --vert: #00D68F;
+    --violet: #8B2FC9;
+    --noir: #0D0D0D;
+    --blanc: #FAFAF5;
+    --gris: #F0EFE8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--blanc);
+    color: var(--noir);
+    overflow-x: hidden;
+  }
+
+  /* BG PATTERN */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, #FFD40022 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--noir);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+    border-bottom: 3px solid var(--jaune);
+  }
+
+  .logo {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.8rem;
+    color: var(--jaune);
+    letter-spacing: 1px;
+  }
+
+  .logo span { color: var(--blanc); }
+
+  .nav-tabs {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .nav-tab {
+    background: none;
+    border: none;
+    color: #aaa;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-tab.active, .nav-tab:hover {
+    background: var(--jaune);
+    color: var(--noir);
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: var(--rouge);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  .hero h1 {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    color: var(--noir);
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--bleu);
+    background: var(--jaune);
+    padding: 0 0.3rem;
+    border-radius: 6px;
+  }
+
+  .hero p {
+    margin-top: 1rem;
+    color: #555;
+    font-size: 1.05rem;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* SEARCH BOX */
+  .search-box {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+
+  .search-card {
+    background: var(--noir);
+    border-radius: 20px;
+    padding: 1.5rem;
+    border: 3px solid var(--jaune);
+    box-shadow: 8px 8px 0 var(--jaune);
+  }
+
+  .search-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .search-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .search-field label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--jaune);
+  }
+
+  .search-field input, .search-field select {
+    background: #1a1a1a;
+    border: 2px solid #333;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  .search-field input:focus, .search-field select:focus {
+    border-color: var(--jaune);
+  }
+
+  .search-field select option { background: #1a1a1a; }
+
+  .btn-search {
+    width: 100%;
+    background: var(--jaune);
+    border: none;
+    border-radius: 12px;
+    padding: 0.85rem;
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    color: var(--noir);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-search:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255,212,0,0.4);
+  }
+
+  /* SECTION */
+  .section {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto 3rem;
+    padding: 0 1.5rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+  }
+
+  .section-title {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.6rem;
+    color: var(--noir);
+  }
+
+  .section-title span {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--rouge);
+    margin-right: 0.5rem;
+    vertical-align: middle;
+  }
+
+  .btn-add {
+    background: var(--bleu);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.5rem 1.1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-add:hover { background: var(--violet); transform: scale(1.03); }
+
+  /* TRAJET CARD */
+  .trajets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .trajet-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 2px solid #e8e8e0;
+    padding: 1.2rem 1.4rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.2rem;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    cursor: pointer;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .trajet-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.09);
+    border-color: var(--bleu);
+  }
+
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .trajet-info { overflow: hidden; }
+
+  .trajet-route {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.15rem;
+    color: var(--noir);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .trajet-route .arrow { color: #bbb; font-size: 0.9rem; }
+
+  .trajet-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 0.3rem;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-heure { background: #FFF3CC; color: #996600; }
+  .tag-places { background: #E0F7EF; color: #006644; }
+  .tag-prix { background: #FFE5E5; color: #CC0000; }
+
+  .trajet-driver {
+    font-size: 0.78rem;
+    color: #888;
+    margin-top: 0.2rem;
+  }
+
+  .trajet-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .btn-rejoindre {
+    background: var(--vert);
+    color: var(--noir);
+    border: none;
+    border-radius: 10px;
+    padding: 0.55rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: transform 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-rejoindre:hover { transform: scale(1.05); }
+
+  /* STATS BAR */
+  .stats-bar {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto 2.5rem;
+    padding: 0 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .stat-card {
+    background: var(--noir);
+    border-radius: 16px;
+    padding: 1.2rem 1rem;
+    text-align: center;
+    color: #fff;
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card:hover { border-color: var(--jaune); }
+
+  .stat-card .num {
+    font-family: 'Boogaloo', cursive;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .stat-card .label {
+    font-size: 0.75rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 0.3rem;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--blanc);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 460px;
+    border: 3px solid var(--bleu);
+    box-shadow: 8px 8px 0 var(--bleu);
+    animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes modalIn {
+    from { opacity:0; transform: scale(0.85) translateY(20px); }
+    to   { opacity:1; transform: scale(1)   translateY(0); }
+  }
+
+  .modal h2 {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.6rem;
+    margin-bottom: 1.2rem;
+    color: var(--bleu);
+  }
+
+  .form-field {
+    margin-bottom: 1rem;
+  }
+
+  .form-field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.3rem;
+    color: #555;
+  }
+
+  .form-field input, .form-field select {
+    width: 100%;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fff;
+  }
+
+  .form-field input:focus, .form-field select:focus { border-color: var(--bleu); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1.4rem;
+  }
+
+  .btn-cancel {
+    flex: 1;
+    background: #eee;
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-submit {
+    flex: 2;
+    background: var(--bleu);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem;
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .btn-submit:hover { transform: scale(1.02); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--noir);
+    color: #fff;
+    border-left: 5px solid var(--vert);
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    z-index: 999;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 520px) {
+    .search-row { grid-template-columns: 1fr; }
+    .trajet-card { grid-template-columns: auto 1fr; }
+    .trajet-right { display: none; }
+    .stats-bar { grid-template-columns: repeat(3,1fr); gap: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Roule<span>Taville</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="setTab('trajets', this)">Trajets</button>
+    <button class="nav-tab" onclick="setTab('mes-trajets', this)">Mes trajets</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">🚗 Lille & alentours</div>
+  <h1>Covoitures <em>malin</em>,<br>roule ensemble !</h1>
+  <p>Trouve un trajet près de chez toi ou propose le tien — c'est gratuit, rapide et solidaire.</p>
+</div>
+
+<!-- SEARCH -->
+<div class="search-box">
+  <div class="search-card">
+    <div class="search-row">
+      <div class="search-field">
+        <label>📍 Départ</label>
+        <input type="text" id="input-depart" placeholder="Quartier, commune…" list="lieux-list">
+      </div>
+      <div class="search-field">
+        <label>🏁 Arrivée</label>
+        <input type="text" id="input-arrivee" placeholder="Quartier, commune…" list="lieux-list">
+      </div>
+    </div>
+    <div class="search-row">
+      <div class="search-field">
+        <label>📅 Date</label>
+        <input type="date" id="input-date">
+      </div>
+      <div class="search-field">
+        <label>👤 Places</label>
+        <select id="input-places">
+          <option value="">Peu importe</option>
+          <option value="1">1 place</option>
+          <option value="2">2 places</option>
+          <option value="3">3 places +</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-search" onclick="rechercher()">🔍 Rechercher un covoiturage</button>
+  </div>
+  <datalist id="lieux-list">
+    <option value="Wazemmes">
+    <option value="Vieux-Lille">
+    <option value="Fives">
+    <option value="Moulins">
+    <option value="Lomme">
+    <option value="Hellemmes">
+    <option value="Roubaix">
+    <option value="Tourcoing">
+    <option value="Villeneuve-d'Ascq">
+    <option value="Marcq-en-Barœul">
+    <option value="Lambersart">
+    <option value="La Madeleine">
+    <option value="Lesquin">
+    <option value="Lezennes">
+    <option value="Mons-en-Barœul">
+  </datalist>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-card">
+    <div class="num" id="stat-trajets">12</div>
+    <div class="label">Trajets dispo</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" id="stat-conducteurs">47</div>
+    <div class="label">Conducteurs actifs</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">🌿</div>
+    <div class="label">Éco-solidaire</div>
+  </div>
+</div>
+
+<!-- TRAJETS DISPONIBLES -->
+<div class="section" id="section-trajets">
+  <div class="section-header">
+    <div class="section-title"><span></span>Trajets disponibles</div>
+    <button class="btn-add" onclick="openModal()">+ Proposer un trajet</button>
+  </div>
+  <div class="trajets-list" id="trajets-list"></div>
+</div>
+
+<!-- MES TRAJETS -->
+<div class="section" id="section-mes-trajets" style="display:none">
+  <div class="section-header">
+    <div class="section-title"><span style="background:var(--bleu)"></span>Mes trajets</div>
+    <button class="btn-add" onclick="openModal()">+ Proposer un trajet</button>
+  </div>
+  <div class="trajets-list" id="mes-trajets-list"></div>
+</div>
+
+<!-- MODAL PROPOSER -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>🚗 Proposer un trajet</h2>
+    <div class="form-row">
+      <div class="form-field">
+        <label>Départ</label>
+        <input type="text" id="m-depart" placeholder="Ex: Wazemmes" list="lieux-list">
+      </div>
+      <div class="form-field">
+        <label>Arrivée</label>
+        <input type="text" id="m-arrivee" placeholder="Ex: Roubaix" list="lieux-list">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>Date</label>
+        <input type="date" id="m-date">
+      </div>
+      <div class="form-field">
+        <label>Heure</label>
+        <input type="time" id="m-heure">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>Places disponibles</label>
+        <select id="m-places">
+          <option value="1">1 place</option>
+          <option value="2">2 places</option>
+          <option value="3">3 places</option>
+          <option value="4">4 places</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Participation (€)</label>
+        <input type="number" id="m-prix" placeholder="0 = gratuit" min="0" max="20">
+      </div>
+    </div>
+    <div class="form-field">
+      <label>Ton prénom</label>
+      <input type="text" id="m-nom" placeholder="Ex: Sophie">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn-submit" onclick="ajouterTrajet()">Publier 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Trajet publié avec succès !</div>
+
+<script>
+const couleurs = ['#FF3B30','#1B5EFF','#8B2FC9','#FF6B00','#00A884','#E91E8C'];
+const emojis = ['😊','🧑','👩','🙋','👨','🏃'];
+
+const trajetsBase = [
+  { id:1, depart:'Wazemmes', arrivee:"Villeneuve-d'Ascq", heure:'08h00', places:2, prix:2, conducteur:'Marie', couleur:'#FF3B30', emoji:'👩', date:'2026-05-16' },
+  { id:2, depart:'Vieux-Lille', arrivee:'Roubaix', heure:'07h30', places:3, prix:0, conducteur:'Thomas', couleur:'#1B5EFF', emoji:'🧑', date:'2026-05-16' },
+  { id:3, depart:'Lomme', arrivee:'Tourcoing', heure:'09h15', places:1, prix:3, conducteur:'Amina', couleur:'#8B2FC9', emoji:'😊', date:'2026-05-17' },
+  { id:4, depart:'Fives', arrivee:'Marcq-en-Barœul', heure:'08h45', places:2, prix:1, conducteur:'Lucas', couleur:'#FF6B00', emoji:'🙋', date:'2026-05-17' },
+  { id:5, depart:'Hellemmes', arrivee:'La Madeleine', heure:'17h30', places:3, prix:0, conducteur:'Nadia', couleur:'#00A884', emoji:'👨', date:'2026-05-18' },
+];
+
+let trajets = [...trajetsBase];
+let mesTrajets = [];
+let currentTab = 'trajets';
+
+function setTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('section-trajets').style.display = tab === 'trajets' ? 'block' : 'none';
+  document.getElementById('section-mes-trajets').style.display = tab === 'mes-trajets' ? 'block' : 'none';
+  if (tab === 'mes-trajets') renderMesTrajets();
+}
+
+function renderTrajets(list) {
+  const container = document.getElementById('trajets-list');
+  container.innerHTML = '';
+  if (!list.length) {
+    container.innerHTML = '<p style="text-align:center;color:#aaa;padding:2rem">Aucun trajet trouvé 😕<br>Propose le tien !</p>';
+    return;
+  }
+  list.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'trajet-card';
+    card.style.animationDelay = (i * 0.07) + 's';
+    card.innerHTML = `
+      <div class="avatar" style="background:${t.couleur}">${t.emoji}</div>
+      <div class="trajet-info">
+        <div class="trajet-route">
+          <strong>${t.depart}</strong>
+          <span class="arrow">→</span>
+          <strong>${t.arrivee}</strong>
+        </div>
+        <div class="trajet-meta">
+          <span class="tag tag-heure">⏰ ${t.heure}</span>
+          <span class="tag tag-places">💺 ${t.places} place${t.places>1?'s':''}</span>
+          <span class="tag tag-prix">${t.prix === 0 ? '🎁 Gratuit' : '💶 ' + t.prix + '€'}</span>
+        </div>
+        <div class="trajet-driver">avec ${t.conducteur}</div>
+      </div>
+      <div class="trajet-right">
+        <button class="btn-rejoindre" onclick="rejoindre(${t.id}, event)">Rejoindre</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+  document.getElementById('stat-trajets').textContent = list.length;
+}
+
+function renderMesTrajets() {
+  const container = document.getElementById('mes-trajets-list');
+  container.innerHTML = '';
+  if (!mesTrajets.length) {
+    container.innerHTML = '<p style="text-align:center;color:#aaa;padding:2rem">Tu n\'as pas encore proposé de trajet.<br><strong>Sois le premier !</strong></p>';
+    return;
+  }
+  mesTrajets.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'trajet-card';
+    card.style.animationDelay = (i * 0.07) + 's';
+    card.innerHTML = `
+      <div class="avatar" style="background:${t.couleur}">${t.emoji}</div>
+      <div class="trajet-info">
+        <div class="trajet-route">
+          <strong>${t.depart}</strong><span class="arrow">→</span><strong>${t.arrivee}</strong>
+        </div>
+        <div class="trajet-meta">
+          <span class="tag tag-heure">⏰ ${t.heure}</span>
+          <span class="tag tag-places">💺 ${t.places} place${t.places>1?'s':''}</span>
+          <span class="tag tag-prix">${t.prix == 0 ? '🎁 Gratuit' : '💶 ' + t.prix + '€'}</span>
+        </div>
+        <div class="trajet-driver" style="color:var(--vert);font-weight:600">✅ Publié</div>
+      </div>
+      <div class="trajet-right">
+        <button class="btn-rejoindre" style="background:#eee;color:#333" onclick="supprimerTrajet(${t.id}, event)">Retirer</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function rechercher() {
+  const dep = document.getElementById('input-depart').value.toLowerCase().trim();
+  const arr = document.getElementById('input-arrivee').value.toLowerCase().trim();
+  const places = document.getElementById('input-places').value;
+  const filtered = trajets.filter(t => {
+    const matchDep = !dep || t.depart.toLowerCase().includes(dep);
+    const matchArr = !arr || t.arrivee.toLowerCase().includes(arr);
+    const matchPlaces = !places || t.places >= parseInt(places);
+    return matchDep && matchArr && matchPlaces;
+  });
+  renderTrajets(filtered);
+  showToast(`🔍 ${filtered.length} trajet${filtered.length>1?'s':''} trouvé${filtered.length>1?'s':''}`);
+}
+
+function openModal() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('m-date').value = today;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function ajouterTrajet() {
+  const dep = document.getElementById('m-depart').value.trim();
+  const arr = document.getElementById('m-arrivee').value.trim();
+  const date = document.getElementById('m-date').value;
+  const heure = document.getElementById('m-heure').value;
+  const places = parseInt(document.getElementById('m-places').value);
+  const prix = parseInt(document.getElementById('m-prix').value) || 0;
+  const nom = document.getElementById('m-nom').value.trim() || 'Anonyme';
+
+  if (!dep || !arr || !heure) {
+    showToast('⚠️ Remplis départ, arrivée et heure !');
+    return;
+  }
+
+  const ci = Math.floor(Math.random()*couleurs.length);
+  const nouveau = {
+    id: Date.now(),
+    depart: dep,
+    arrivee: arr,
+    date,
+    heure: heure.replace(':', 'h'),
+    places,
+    prix,
+    conducteur: nom,
+    couleur: couleurs[ci],
+    emoji: emojis[ci]
+  };
+
+  trajets.unshift(nouveau);
+  mesTrajets.unshift(nouveau);
+  document.getElementById('stat-conducteurs').textContent = parseInt(document.getElementById('stat-conducteurs').textContent) + 1;
+  renderTrajets(trajets);
+  closeModal();
+  showToast('🚀 Trajet publié ! Merci ' + nom + ' !');
+
+  // reset
+  ['m-depart','m-arrivee','m-heure','m-prix','m-nom'].forEach(id => document.getElementById(id).value = '');
+}
+
+function rejoindre(id, e) {
+  e.stopPropagation();
+  const t = trajets.find(x => x.id === id);
+  if (t) showToast(`✅ Demande envoyée à ${t.conducteur} !`);
+}
+
+function supprimerTrajet(id, e) {
+  e.stopPropagation();
+  trajets = trajets.filter(t => t.id !== id);
+  mesTrajets = mesTrajets.filter(t => t.id !== id);
+  renderMesTrajets();
+  renderTrajets(trajets);
+  showToast('🗑️ Trajet retiré.');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Init date
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('input-date').value = today;
+
+renderTrajets(trajets);
+</script>
+</body>
+</html>
